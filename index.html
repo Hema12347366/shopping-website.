@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOREKART - Online Shopping</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f3f6;color:#222}
+header{background:#2874f0;color:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.logo{font-size:27px;font-weight:bold}
+.logo span{color:#ffe500}
+header input{flex:1;min-width:150px;padding:13px;border:none;border-radius:5px}
+button{cursor:pointer;border:none;padding:11px 15px;border-radius:5px;font-weight:bold}
+header button{background:white;color:#2874f0}
+nav{background:white;display:flex;justify-content:center;gap:30px;padding:16px;flex-wrap:wrap}
+nav a{color:#333;text-decoration:none;font-weight:bold}
+.hero{margin:20px;padding:60px 20px;border-radius:12px;background:linear-gradient(120deg,#2874f0,#75a5ff);text-align:center;color:white}
+.hero h2{font-size:36px;margin-bottom:15px}
+.hero h3{color:#ffe500;margin-bottom:15px}
+.hero button{background:#ffe500;margin-top:15px}
+section{padding:30px 5%}
+.section-title{margin-bottom:22px}
+.category-container{display:grid;grid-template-columns:repeat(6,1fr);gap:15px}
+.category{background:white;text-align:center;padding:22px 10px;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px #ddd}
+.category h3{font-size:32px;margin-bottom:10px}
+.product-container{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.product{background:white;padding:15px;text-align:center;border-radius:10px;box-shadow:0 3px 12px #ddd}
+.product img{width:100%;height:210px;object-fit:contain}
+.product h3{margin:12px 0}
+.price{color:#e65100;font-size:21px;font-weight:bold;margin:10px}
+.add-btn{background:#2874f0;color:white;margin:4px}
+.wish-btn{background:#ff4081;color:white;margin:4px}
+.empty{padding:30px;text-align:center;background:white;border-radius:10px;grid-column:1/-1}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:20}
+.overlay.active{display:block}
+.cart-panel{position:fixed;top:0;right:-450px;width:400px;max-width:100%;height:100%;background:white;padding:20px;z-index:21;overflow-y:auto;transition:.4s}
+.cart-panel.active{right:0}
+.cart-header{display:flex;justify-content:space-between;margin-bottom:20px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px 0;border-bottom:1px solid #ddd}
+.cart-item button{background:#2874f0;color:white;padding:7px}
+.remove{background:#e53935!important}
+.cart-footer{margin-top:25px}
+.checkout-btn{width:100%;background:#fb641b;color:white;margin-top:15px;padding:15px}
+.admin{background:white;margin:25px 5%;padding:25px;border-radius:10px;display:none}
+.admin.active{display:block}
+.admin input,.admin select{display:block;width:100%;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:5px}
+.admin button{background:#2874f0;color:white}
+.admin-item{padding:12px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:30;justify-content:center;align-items:center;padding:15px}
+.modal.active{display:flex}
+.modal-box{background:white;padding:25px;width:420px;max-width:100%;border-radius:10px}
+.modal-box input,.modal-box textarea{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:5px}
+.modal-box button{background:#2874f0;color:white}
+footer{background:#172337;color:white;padding:35px;text-align:center;line-height:2}
+footer h2{color:#ffe500}
+@media(max-width:800px){
+.category-container{grid-template-columns:repeat(3,1fr)}
+.product-container{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+header{justify-content:center}
+header .logo{width:100%;text-align:center}
+header input{flex-basis:100%}
+header button{flex:1}
+nav{gap:16px}
+.hero{padding:40px 15px}
+.hero h2{font-size:27px}
+.category-container{grid-template-columns:repeat(2,1fr)}
+.product-container{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{padding:9px}
+.product img{height:135px}
+.product h3{font-size:14px}
+.product button{padding:9px 6px;font-size:11px}
+.cart-panel{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">MORE<span>KART</span></div>
+<input id="search" placeholder="Search products..." oninput="searchProducts()">
+<button onclick="showWishlist()">❤️ Wishlist</button>
+<button onclick="toggleCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+</header>
+
+<nav>
+<a href="#">Home</a>
+<a href="#categories">Categories</a>
+<a href="#products">Products</a>
+<a href="#admin" onclick="toggleAdmin()">Admin</a>
+</nav>
+
+<div class="hero">
+<h2>Welcome To MOREKART!</h2>
+<h3>Big Shopping Festival!</h3>
+<p>More Items. Less Money.</p>
+<p>Discover amazing products at affordable prices.</p>
+<button onclick="document.getElementById('products').scrollIntoView()">Shop Now</button>
+</div>
+
+<section id="categories">
+<h2 class="section-title">Shop By Category 🛍️</h2>
+<div class="category-container">
+<div class="category" onclick="filterCategory('All')"><h3>🛍️</h3>All Products</div>
+<div class="category" onclick="filterCategory('Fashion')"><h3>👕</h3>Fashion</div>
+<div class="category" onclick="filterCategory('Electronics')"><h3>📱</h3>Electronics</div>
+<div class="category" onclick="filterCategory('Beauty')"><h3>💄</h3>Beauty</div>
+<div class="category" onclick="filterCategory('Home')"><h3>🏠</h3>Home</div>
+<div class="category" onclick="filterCategory('Accessories')"><h3>⌚</h3>Accessories</div>
+</div>
+</section>
+
+<section id="products">
+<h2 class="section-title">Trending Products 🔥</h2>
+<select id="sort" onchange="sortProducts()" style="padding:10px;margin-bottom:15px">
+<option value="default">Sort Products</option>
+<option value="low">Price Low to High</option>
+<option value="high">Price High to Low</option>
+<option value="name">Name A to Z</option>
+</select>
+<button onclick="showAllProducts()">All Products</button>
+<div class="product-container" id="productContainer"></div>
+</section>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+<div class="cart-header">
+<h2>My Shopping Cart 🛒</h2>
+<button onclick="toggleCart()">✖</button>
+</div>
+<div id="cartItems"></div>
+<div class="cart-footer">
+<h3>Total: ₹<span id="cartTotal">0</span></h3>
+<button class="checkout-btn" onclick="checkout()">Proceed To Checkout</button>
+</div>
+</div>
+
+<div class="modal" id="checkoutModal">
+<div class="modal-box">
+<h2>Complete Your Order</h2>
+<form id="checkoutForm">
+<input id="customerName" placeholder="Your Name" required>
+<input id="customerPhone" type="tel" placeholder="Mobile Number" pattern="[0-9]{10}" required>
+<textarea id="customerAddress" placeholder="Delivery Address" required></textarea>
+<h3>Total: ₹<span id="checkoutTotal">0</span></h3>
+<p>Payment: Cash on Delivery (Demo)</p>
+<button type="submit">Place Order</button>
+<button type="button" onclick="closeCheckout()">Cancel</button>
+</form>
+</div>
+</div>
+
+<section class="admin" id="admin">
+<h2>Admin Dashboard</h2>
+<p>Add your products here.</p>
+<input id="adminName" placeholder="Product Name">
+<input id="adminPrice" type="number" placeholder="Price">
+<select id="adminCategory">
+<option>Fashion</option>
+<option>Electronics</option>
+<option>Accessories</option>
+<option>Beauty</option>
+<option>Home</option>
+</select>
+<input id="adminImage" placeholder="Image URL">
+<button onclick="addProduct()">Add Product</button>
+<h3 style="margin-top:25px">Manage Products</h3>
+<div id="adminProducts"></div>
+</section>
+
+<footer>
+<h2>MOREKART</h2>
+<p>Your Favourite Online Shopping Store</p>
+<p>More Items. Less Money.</p>
+<p>Contact: morekort@gmail.com</p>
+<p>© 2026 MOREKART. All Rights Reserved.</p>
+</footer>
+
+<script>
+const defaultProducts=[
+{id:1,name:"Men T-Shirt",price:199,category:"Fashion",image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400"},
+{id:2,name:"Wireless Headphones",price:499,category:"Electronics",image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"},
+{id:3,name:"Women's Handbag",price:299,category:"Fashion",image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400"},
+{id:4,name:"Smart Watch",price:699,category:"Electronics",image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400"},
+{id:5,name:"Sports Shoes",price:599,category:"Fashion",image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
+{id:6,name:"Sunglasses",price:149,category:"Accessories",image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400"}
+];
+
+let adminProducts=JSON.parse(localStorage.getItem("morekartProducts")||"[]");
+let cart=JSON.parse(localStorage.getItem("morekartCart")||"[]");
+let wishlist=JSON.parse(localStorage.getItem("morekartWishlist")||"[]");
+let currentProducts=[];
+
+function getAllProducts(){return [...defaultProducts,...adminProducts]}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function displayProducts(items){
+const box=document.getElementById("productContainer");
+if(!items.length){box.innerHTML='<div class="empty">No products found!</div>';return}
+box.innerHTML=items.map(p=>`
+<div class="product">
+<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" onerror="this.src='https://placehold.co/400x300?text=Product'">
+<h3>${escapeHTML(p.name)}</h3>
+<p class="price">₹${p.price}</p>
+<button class="add-btn" onclick="addToCart(${p.id})">Add To Cart 🛒</button>
+<button class="wish-btn" onclick="toggleWishlist(${p.id})">${wishlist.includes(p.id)?"❤️":"🤍"} Wishlist</button>
+</div>`).join("");
+}
+
+function addToCart(id){
+const p=getAllProducts().find(x=>x.id===id);
+if(!p)return;
+const old=cart.find(x=>x.id===id);
+if(old)old.quantity++;
+else cart.push({...p,quantity:1});
+updateCart();
+alert(p.name+" added to cart!");
+}
+
+function updateCart(){
+localStorage.setItem("morekartCart",JSON.stringify(cart));
+document.getElementById("cartCount").innerText=cart.reduce((s,x)=>s+x.quantity,0);
+document.getElementById("cartTotal").innerText=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+const box=document.getElementById("cartItems");
+if(!cart.length){box.innerHTML='<div class="empty">Your cart is empty! 🛒</div>';return}
+box.innerHTML=cart.map(x=>`
+<div class="cart-item">
+<div><b>${escapeHTML(x.name)}</b><p>₹${x.price} × ${x.quantity}</p></div>
+<div>
+<button onclick="changeQuantity(${x.id},-1)">−</button>
+<button onclick="changeQuantity(${x.id},1)">+</button>
+<button class="remove" onclick="removeFromCart(${x.id})">✖</button>
+</div></div>`).join("");
+}
+
+function changeQuantity(id,n){
+let x=cart.find(p=>p.id===id);
+if(!x)return;
+x.quantity+=n;
+if(x.quantity<=0)cart=cart.filter(p=>p.id!==id);
+updateCart();
+}
+
+function removeFromCart(id){cart=cart.filter(x=>x.id!==id);updateCart()}
+
+function toggleCart(){
+document.getElementById("cartPanel").classList.toggle("active");
+document.getElementById("overlay").classList.toggle("active");
+}
+
+function toggleWishlist(id){
+if(wishlist.includes(id))wishlist=wishlist.filter(x=>x!==id);
+else wishlist.push(id);
+localStorage.setItem("morekartWishlist",JSON.stringify(wishlist));
+displayProducts(currentProducts);
+}
+
+function showWishlist(){
+currentProducts=getAllProducts().filter(p=>wishlist.includes(p.id));
+displayProducts(currentProducts);
+document.getElementById("products").scrollIntoView();
+}
+
+function searchProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+currentProducts=getAllProducts().filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q));
+displayProducts(currentProducts);
+}
+
+function filterCategory(c){
+currentProducts=c==="All"?getAllProducts():getAllProducts().filter(p=>p.category===c);
+displayProducts(currentProducts);
+document.getElementById("products").scrollIntoView();
+}
+
+function showAllProducts(){
+document.getElementById("search").value="";
+document.getElementById("sort").value="default";
+currentProducts=getAllProducts();
+displayProducts(currentProducts);
+}
+
+function sortProducts(){
+let items=[...currentProducts],s=document.getElementById("sort").value;
+if(s==="low")items.sort((a,b)=>a.price-b.price);
+if(s==="high")items.sort((a,b)=>b.price-a.price);
+if(s==="name")items.sort((a,b)=>a.name.localeCompare(b.name));
+displayProducts(items);
+}
+
+function checkout(){
+if(!cart.length){alert("Your cart is empty!");return}
+document.getElementById("checkoutTotal").innerText=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+document.getElementById("checkoutModal").classList.add("active");
+}
+
+function closeCheckout(){document.getElementById("checkoutModal").classList.remove("active")}
+
+document.getElementById("checkoutForm").addEventListener("submit",function(e){
+e.preventDefault();
+let order={
+id:Date.now(),
+name:document.getElementById("customerName").value,
+phone:document.getElementById("customerPhone").value,
+address:document.getElementById("customerAddress").value,
+items:cart,
+total:cart.reduce((s,x)=>s+x.price*x.quantity,0),
+date:new Date().toLocaleString()
+};
+let orders=JSON.parse(localStorage.getItem("morekartOrders")||"[]");
+orders.push(order);
+localStorage.setItem("morekartOrders",JSON.stringify(orders));
+cart=[];
+updateCart();
+closeCheckout();
+this.reset();
+alert("Order placed successfully! Order ID: "+order.id);
+});
+
+function toggleAdmin(){
+let a=document.getElementById("admin");
+a.classList.toggle("active");
+if(a.classList.contains("active")){
+a.scrollIntoView();
+displayAdminProducts();
+}
+}
+
+function addProduct(){
+let name=document.getElementById("adminName").value.trim();
+let price=Number(document.getElementById("adminPrice").value);
+let category=document.getElementById("adminCategory").value;
+let image=document.getElementById("adminImage").value.trim();
+if(!name||!Number.isFinite(price)||price<=0||!image){
+alert("Please enter valid product details!");return;
+}
+adminProducts.push({id:Date.now(),name,price,category,image});
+localStorage.setItem("morekartProducts",JSON.stringify(adminProducts));
+document.getElementById("adminName").value="";
+document.getElementById("adminPrice").value="";
+document.getElementById("adminImage").value="";
+displayAdminProducts();
+showAllProducts();
+alert("Product added successfully!");
+}
+
+function displayAdminProducts(){
+let box=document.getElementById("adminProducts");
+if(!adminProducts.length){box.innerHTML="<p>No extra products added.</p>";return}
+box.innerHTML=adminProducts.map(p=>`
+<div class="admin-item">
+<span>${escapeHTML(p.name)} - ₹${p.price}</span>
+<button onclick="deleteProduct(${p.id})">Delete</button>
+</div>`).join("");
+}
+
+function deleteProduct(id){
+if(!confirm("Delete this product?"))return;
+adminProducts=adminProducts.filter(p=>p.id!==id);
+localStorage.setItem("morekartProducts",JSON.stringify(adminProducts));
+displayAdminProducts();
+showAllProducts();
+}
+
+currentProducts=getAllProducts();
+displayProducts(currentProducts);
+updateCart();
+</script>
+
+</body>
+</html>
